@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rehoboam · 进化版（连 EvoMap）</title>
+<style>
+  :root{--bg:#0b0d10;--side:#0e1217;--panel:#14181d;--line:#222a32;--mut:#8a93a0;--txt:#e7ecf2;
+        --green:#1D9E75;--red:#E24B4A;--amber:#EF9F27;--info:#378ADD;--gene:#7F77DD;--user:#1b2733;}
+  *{box-sizing:border-box;}
+  body{margin:0;height:100vh;display:flex;background:var(--bg);color:var(--txt);
+       font-family:system-ui,"Segoe UI",sans-serif;overflow:hidden;}
+  .side{width:248px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;}
+  .brand{padding:18px 18px 10px;} .brand .name{font-size:19px;font-weight:600;letter-spacing:.5px;}
+  .brand .tag{font-size:11px;color:var(--mut);margin-top:2px;}
+  .newbtn{margin:6px 14px 10px;padding:10px;background:#1a2027;border:1px solid var(--line);border-radius:9px;color:var(--txt);cursor:pointer;font-size:14px;text-align:left;}
+  .newbtn:hover{background:#222b34;}
+  .hist{flex:1;overflow-y:auto;padding:4px 8px;}
+  .hitem{display:flex;align-items:center;gap:4px;padding:9px 6px 9px 10px;border-radius:8px;font-size:13px;color:#c3ccd6;cursor:pointer;}
+  .hitem .ti{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .hitem:hover{background:#171c22;} .hitem.on{background:#1c2530;color:#fff;}
+  .hdel{opacity:0;color:var(--mut);font-size:15px;line-height:1;padding:2px 6px;border-radius:5px;flex:none;}
+  .hitem:hover .hdel{opacity:1;} .hdel:hover{color:var(--red);background:#23292f;}
+  .foot{padding:10px 18px;font-size:11px;color:var(--mut);border-top:1px solid var(--line);}
+  .main{flex:1;display:flex;flex-direction:column;min-width:0;}
+  .assetside{width:380px;background:var(--side);border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:300px;}
+  .assethead{padding:18px 16px 12px;border-bottom:1px solid var(--line);}
+  .assettitle{font-size:16px;font-weight:600;margin-bottom:10px;}
+  .assetactions{display:flex;gap:8px;}
+  .assetbtn{flex:1;padding:9px 8px;border:1px solid var(--line);border-radius:8px;background:#1a2027;color:var(--txt);cursor:pointer;font-size:13px;}
+  .assetbtn:hover{background:#222b34}.assetbtn.danger{color:#ff9b9a;border-color:rgba(226,75,74,.45)}
+  .assetbtn.danger:hover{background:rgba(226,75,74,.12)}.assetbtn:disabled{opacity:.5;cursor:not-allowed}
+  .assetmeta{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.5;}
+  .assetlist{flex:1;overflow-y:auto;padding:12px;}
+  .assetempty{color:var(--mut);font-size:13px;line-height:1.7;padding:8px 4px;}
+  .assetcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px;margin-bottom:10px;}
+  .assettop{display:flex;align-items:center;gap:7px;margin-bottom:7px;}
+  .assettype{font-size:11px;color:#b9b3f2;background:rgba(127,119,221,.18);padding:2px 7px;border-radius:5px;}
+  .assetstatus{font-size:11px;color:var(--green)}.assetgdi{font-size:11px;color:var(--mut);margin-left:auto}
+  .assetx{flex:none;width:20px;height:20px;line-height:18px;text-align:center;padding:0;border:1px solid var(--line);
+    background:transparent;color:var(--mut);border-radius:50%;cursor:pointer;font-size:14px;}
+  .assetx:hover{background:#3a1d1d;border-color:#e0564a;color:#ff8a7a;}
+  .assetx:disabled{opacity:.5;cursor:default;}
+  .assetsha{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#c8d2dd;word-break:break-all;line-height:1.45;background:#0e1216;padding:7px;border-radius:6px;user-select:all;}
+  .assetsummary{font-size:12px;color:#c3ccd6;line-height:1.55;margin-top:8px;word-break:break-word;}
+  .assettrigger{font-size:11px;color:var(--amber);margin-top:6px;word-break:break-word;}
+  .assetresult{font-size:12px;line-height:1.6;margin-bottom:10px;padding:9px;border-radius:8px;background:#12171c;}
+  @media(max-width:1100px){.assetside{width:320px;min-width:270px}.side{width:210px}}
+  .msgs{flex:1;overflow-y:auto;padding:26px 0;}
+  .row{max-width:760px;margin:0 auto 18px;padding:0 24px;}
+  .bub{padding:12px 15px;border-radius:12px;font-size:15px;line-height:1.6;}
+  .u .bub{background:var(--user);margin-left:auto;max-width:80%;width:fit-content;}
+  .a .bub{background:var(--panel);}
+  .booktag{display:inline-block;font-size:11px;padding:2px 9px;border-radius:6px;background:rgba(127,119,221,.18);color:#b9b3f2;margin-bottom:8px;}
+  .think{color:var(--amber);font-size:13px;margin-bottom:8px;}
+  @keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+  .pending{color:var(--amber);font-size:14px;animation:pulse 1.3s ease-in-out infinite;}
+  table{border-collapse:collapse;font-size:13px;margin:6px 0;width:100%;}
+  th{background:#1a2027;color:var(--mut);text-align:left;padding:6px 10px;font-weight:500;}
+  td{padding:6px 10px;border-top:1px solid var(--line);}
+  .meta{margin-top:9px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;}
+  .rule{font-size:11px;padding:2px 9px;border-radius:6px;}
+  .rule.book{background:rgba(239,159,39,.18);color:#f1c071;}
+  .rule.evo{background:rgba(127,119,221,.2);color:#b9b3f2;}
+  details{margin-top:8px;}summary{cursor:pointer;color:var(--mut);font-size:12px;}
+  pre{margin:6px 0 0;font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre-wrap;background:#0e1216;padding:9px;border-radius:7px;color:#cdd6e0;}
+  .fb{margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .fbbtn{font-size:13px;padding:5px 13px;border-radius:8px;border:1px solid var(--line);background:#161c22;color:var(--txt);cursor:pointer;}
+  .fbbtn:hover{background:#1e252d;} .fbbtn.good:hover{border-color:var(--green);} .fbbtn.bad:hover{border-color:var(--red);}
+  .fbdone{font-size:13px;color:var(--green);} .fbnote{font-size:13px;color:var(--mut);}
+  .err{color:var(--red);}
+  .expcard{margin-top:10px;border:1px solid rgba(127,119,221,.4);border-radius:10px;padding:11px 13px;background:rgba(127,119,221,.06);}
+  .exptitle{color:#b9b3f2;font-size:13px;margin-bottom:7px;}
+  .exprow{font-size:14px;margin-bottom:4px;}
+  .bar{border-top:1px solid var(--line);padding:14px 24px;}
+  .modelrow{max-width:760px;margin:0 auto 8px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);}
+  .modelrow select{background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:5px 9px;font-size:13px;cursor:pointer;}
+  .barin{max-width:760px;margin:0 auto;display:flex;gap:10px;}
+  .barin textarea{flex:1;resize:none;background:var(--panel);border:1px solid var(--line);border-radius:11px;color:var(--txt);padding:12px 14px;font-size:15px;font-family:inherit;height:46px;max-height:140px;}
+  .send{padding:0 20px;background:var(--info);border:none;border-radius:11px;color:#fff;font-size:15px;cursor:pointer;min-width:54px;}
+  .send.stop{background:var(--red);}
+  .empty{max-width:640px;margin:12vh auto 0;text-align:center;color:var(--mut);}
+  .empty h2{color:var(--txt);font-weight:600;}
+  .ex{display:inline-block;margin:5px;padding:8px 13px;border:1px solid var(--line);border-radius:20px;font-size:13px;color:#c3ccd6;cursor:pointer;}
+  .ex:hover{background:#171c22;}
+</style>
+</head>
+<body>
+  <div class="side">
+    <div class="brand"><div class="name">◢ Rehoboam</div><div class="tag">进化版 · 新人手册 + EvoMap 经验网络</div></div>
+    <button class="newbtn" onclick="newChat()">＋ 新对话</button>
+    <div class="hist" id="hist"></div>
+    <div class="foot">先裸答；说"不对"就查手册+经验包再答；说"对"会问你要不要把新经验发布到 EvoMap。</div>
+  </div>
+  <div class="main">
+    <div class="msgs" id="msgs"></div>
+    <div class="bar">
+      <div class="modelrow"><span>模型</span><select id="model"></select></div>
+      <div class="barin">
+        <textarea id="q" placeholder="问问乐园的数据……（如：现在有多少活跃接待员？）" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send();}"></textarea>
+        <button class="send" id="send" onclick="send()">问</button>
+      </div>
+    </div>
+  </div>
+  <aside class="assetside">
+    <div class="assethead">
+      <div class="assettitle">🧬 EvoMap 资产管理</div>
+      <div class="assetactions">
+        <button class="assetbtn" id="assetListBtn" onclick="loadAssets()">资产包列表</button>
+        <button class="assetbtn danger" id="assetClearBtn" onclick="clearAllAssets()">清除所有资产包</button>
+      </div>
+      <div class="assetmeta" id="assetMeta">点击“资产包列表”读取当前节点已发布、未撤销的资产。</div>
+    </div>
+    <div class="assetlist" id="assetList"><div class="assetempty">资产 SHA256 将完整保留显示。清除操作调用 EvoMap self-revoke，服务端仍可能保留审计历史。</div></div>
+  </aside>
+
+<script>
+const KEY="rehoboam_evolve_chats";
+let chats=JSON.parse(localStorage.getItem(KEY)||"[]");
+let curId=null, aborter=null;
+const pendingExp={};
+const save=()=>localStorage.setItem(KEY,JSON.stringify(chats));
+const cur=()=>chats.find(c=>c.id===curId);
+const esc=s=>(s==null?"":String(s)).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+
+function newChat(){curId=null;renderHist();renderMsgs();document.getElementById("q").focus();}
+function loadChat(id){curId=id;renderHist();renderMsgs();}
+function renderHist(){
+  document.getElementById("hist").innerHTML=chats.map(c=>
+    `<div class="hitem ${c.id===curId?'on':''}" onclick="loadChat(${c.id})">
+       <span class="ti">${esc(c.title)}</span>
+       <span class="hdel" title="删除" onclick="delChat(event,${c.id})">✕</span>
+     </div>`).join("");
+}
+function delChat(e,id){ e.stopPropagation(); chats=chats.filter(c=>c.id!==id); if(curId===id)curId=null; save(); renderHist(); renderMsgs(); }
+function tableHTML(cols,rows){
+  if(!cols||!cols.length) return "";
+  const head="<tr>"+cols.map(c=>`<th>${esc(c)}</th>`).join("")+"</tr>";
+  const body=rows.slice(0,50).map(r=>"<tr>"+r.map(v=>`<td>${esc(v)}</td>`).join("")+"</tr>").join("");
+  const more=rows.length>50?`<div style="color:var(--mut);font-size:12px;margin-top:4px">… 共 ${rows.length} 行</div>`:"";
+  return `<table>${head}${body}</table>${more}`;
+}
+function answerHTML(d,idx){
+  if(d.pending) return `<div class="pending">◌ 正在思考…</div>`;
+  if(d.stopped) return `<div style="color:var(--mut)">（已停止）</div>`;
+  if(d.off_topic) return `<div style="font-size:15px;line-height:1.7">🤖 ${esc(d.answer_text||"这个我可答不了。")}</div>`;
+  let h="";
+  if(d.kind==="enriched") h+=`<div class="booktag">📖 查教材 + 🧬 查 EvoMap 经验包后的回答</div>`;
+  if(d.reasoning) h+=`<div class="think">思路：${esc(d.reasoning)}</div>`;
+  if(d.ok){ h+= d.columns.length? tableHTML(d.columns,d.rows) : `<div>查询成功，无返回列。</div>`; }
+  else{ h+=`<div class="err">三次尝试仍执行失败：${esc(d.error)}</div>`; }
+  h+=`<div class="meta">`;
+  (d.used||[]).forEach(t=>h+=`<span class="rule ${t.indexOf('EvoMap')===0?'evo':'book'}">${esc(t)}</span>`);
+  if(d.attempts>1) h+=`<span style="font-size:11px;color:var(--mut)">自我纠错 ${d.attempts} 次</span>`;
+  if(d.model) h+=`<span style="font-size:11px;color:var(--mut)">模型：${esc(d.model)}</span>`;
+  h+=`</div>`;
+  h+=`<details><summary>查看 SQL</summary><pre>${esc(d.sql)}</pre></details>`;
+  if(d.auto_verdict||d.auto_feedback){
+    h+=`<div class="fb">`;
+    if(d.auto_verdict) h+=`<span style="font-size:13px;color:${d.auto_verdict[0]==='✓'?'var(--green)':'var(--red)'}">自动判定：${esc(d.auto_verdict)}</span>`;
+    if(d.auto_feedback) h+=`<span class="fbnote">· ${esc(d.auto_feedback)}</span>`;
+    h+=`</div>`;
+  }else{
+    h+=`<div class="fb" id="fb${idx}">
+        <span class="fbnote">这个回答对吗？</span>
+        <button class="fbbtn good" onclick="confirmAns(${idx})">✓ 对</button>
+        <button class="fbbtn bad" onclick="enrich(${idx})">✗ 不对，查教材查经验包</button></div>`;
+  }
+  return h;
+}
+function renderMsgs(){
+  const box=document.getElementById("msgs"); const c=cur();
+  if(!c||!c.msgs.length){
+    box.innerHTML=`<div class="empty"><h2>◢ Rehoboam · 进化版</h2>
+      <p>问我乐园库的问题。我先裸答；你说"不对"，我就翻新人手册 + 从 EvoMap 取回已有经验再答；你说"对"，我会看看有没有产生一条 EvoMap 上还没有的新经验，问你要不要发布。</p>
+      <div>${["现在有多少活跃接待员？","哪些游客是 VIP？","各园区已确认收入是多少？"].map(x=>`<span class="ex" onclick="ex(this)">${x}</span>`).join("")}</div></div>`;
+    return;
+  }
+  box.innerHTML=c.msgs.map((m,i)=> m.role==="u"
+    ? `<div class="row u"><div class="bub">${esc(m.text)}</div></div>`
+    : `<div class="row a"><div class="bub">${answerHTML(m.data,i)}</div></div>`).join("");
+  box.scrollTop=box.scrollHeight;
+}
+function ex(el){document.getElementById("q").value=el.textContent;send();}
+
+function getModel(){const s=document.getElementById("model");return s?s.value:undefined;}
+async function loadModels(){
+  try{
+    const d=await (await fetch("/api/models")).json();
+    const sel=document.getElementById("model");
+    sel.innerHTML=d.models.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join("");
+    const saved=localStorage.getItem("rehoboam_model");
+    sel.value=(saved&&d.models.includes(saved))?saved:d.default;
+    sel.onchange=()=>localStorage.setItem("rehoboam_model",sel.value);
+  }catch(e){}
+}
+function buildHistory(msgs, upto){
+  const h=[];
+  for(let k=0;k<upto;k++){const m=msgs[k];
+    if(m.role==="u") h.push({q:m.text});
+    else if(m.role==="a"&&m.data&&m.data.sql&&h.length) h[h.length-1].sql=m.data.sql;}
+  return h.filter(x=>x.sql).slice(-4);
+}
+async function call(path, question, signal, history){
+  const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({question,model:getModel(),history:history||[],chat_id:curId}),signal});
+  return await r.json();
+}
+async function postJSON(path, body){
+  const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  return await r.json();
+}
+function assetCardHTML(a){
+  const gdi=(typeof a.gdi_score==="number")?a.gdi_score.toFixed(1):"-";
+  const triggers=(a.trigger||[]).filter(Boolean).join("、");
+  return `<div class="assetcard" data-aid="${esc(a.asset_id)}">
+    <div class="assettop"><span class="assettype">${esc(a.asset_type)}</span>
+      <span class="assetstatus">${esc(a.status)}</span><span class="assetgdi">GDI ${esc(gdi)}</span>
+      <button class="assetx" title="撤销该资产（EvoMap self-revoke）" onclick="revokeAsset('${esc(a.asset_id)}',event)">×</button></div>
+    <div class="assetsha" title="完整 asset_id">${esc(a.asset_id)}</div>
+    <div class="assetsummary">${esc(a.summary||"—")}</div>
+    ${triggers?`<div class="assettrigger">触发词：${esc(triggers)}</div>`:""}
+  </div>`;
+}
+async function revokeAsset(assetId, ev){
+  const btn=ev&&ev.currentTarget;
+  const card=btn?btn.closest(".assetcard"):document.querySelector(`.assetcard[data-aid="${assetId}"]`);
+  if(!confirm("确认撤销该资产？\n这会调用 EvoMap self-revoke，资产将停止发布/分发。\n\n"+assetId)) return;
+  if(btn){btn.disabled=true;btn.textContent="…";}
+  try{
+    const d=await postJSON("/api/assets/revoke",{asset_id:assetId});
+    if(!d.ok) throw new Error(typeof d.error==="string"?d.error:JSON.stringify(d.error||"撤销失败"));
+    if(card){card.style.opacity=".4";
+      card.querySelector(".assetstatus").textContent="已撤销 ✓";
+      card.querySelector(".assetstatus").style.color="var(--mut)";}
+  }catch(e){
+    alert("撤销失败："+(e.message||e));
+    if(btn){btn.disabled=false;btn.textContent="×";}
+  }
+}
+async function loadAssets(){
+  const btn=document.getElementById("assetListBtn"), list=document.getElementById("assetList");
+  btn.disabled=true; btn.textContent="读取中…";
+  list.innerHTML=`<div class="assetempty">正在从 EvoMap 读取当前节点资产…</div>`;
+  try{
+    const r=await fetch("/api/assets?_="+Date.now()); const d=await r.json();
+    if(!r.ok) throw new Error(d.error||"读取失败");
+    document.getElementById("assetMeta").textContent=`节点 ${d.node_id} · 当前 ${d.count} 个资产`+
+      (d.hidden_revoked?` · 已隐藏撤销历史 ${d.hidden_revoked} 个`:"");
+    list.innerHTML=d.assets.length?d.assets.map(assetCardHTML).join(""):
+      `<div class="assetempty">当前节点没有未撤销的资产。</div>`;
+  }catch(e){
+    document.getElementById("assetMeta").textContent="资产读取失败";
+    list.innerHTML=`<div class="assetresult err">${esc(e.message||e)}</div>`;
+  }finally{btn.disabled=false;btn.textContent="资产包列表";}
+}
+async function clearAllAssets(){
+  const answer=prompt("该操作会撤销当前节点全部线上资产。\n请输入 DELETE ALL 确认：");
+  if(answer!=="DELETE ALL") return;
+  const btn=document.getElementById("assetClearBtn"), list=document.getElementById("assetList");
+  btn.disabled=true; btn.textContent="正在撤销…";
+  list.innerHTML=`<div class="assetempty">正在逐个撤销资产，请勿重复点击…</div>`;
+  try{
+    const r=await fetch("/api/assets/revoke-all",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({confirmation:"DELETE ALL"})});
+    const d=await r.json(); if(!r.ok) throw new Error(d.error||"撤销失败");
+    let result=`<div class="assetresult"><b>撤销完成：</b>目标 ${d.target_count}，成功 ${d.success_count}，失败/跳过 ${d.failed_count}`;
+    if(d.stopped_reason) result+=`<div class="err" style="margin-top:5px">${esc(d.stopped_reason)}</div>`;
+    result+=`</div>`;
+    result+=(d.succeeded||[]).map(x=>`<div class="assetcard"><div class="assetstatus">✓ 已撤销</div><div class="assetsha">${esc(x.asset_id)}</div></div>`).join("");
+    result+=(d.failed||[]).map(x=>`<div class="assetcard"><div class="err">✗ ${x.skipped?'未继续处理':'撤销失败'}</div><div class="assetsha">${esc(x.asset_id)}</div><div class="assetsummary">${esc(typeof x.error==='string'?x.error:JSON.stringify(x.error||{}))}</div></div>`).join("");
+    list.innerHTML=result;
+    document.getElementById("assetMeta").textContent=`本次撤销：成功 ${d.success_count}，失败/跳过 ${d.failed_count}`;
+  }catch(e){list.innerHTML=`<div class="assetresult err">${esc(e.message||e)}</div>`;}
+  finally{btn.disabled=false;btn.textContent="清除所有资产包";}
+}
+function setThinking(on){
+  const b=document.getElementById("send");
+  if(on){ b.textContent="■ 停止"; b.classList.add("stop"); b.onclick=stopThinking; }
+  else { b.textContent="问"; b.classList.remove("stop"); b.onclick=send; }
+}
+function stopThinking(){ if(aborter) aborter.abort(); }
+
+async function send(){
+  const ta=document.getElementById("q"); const text=ta.value.trim(); if(!text) return;
+  ta.value=""; setThinking(true);
+  const prev=cur(); const hist=prev?buildHistory(prev.msgs,prev.msgs.length):[];
+  if(!cur()){const id=Date.now();chats.unshift({id,title:text.slice(0,22),msgs:[]});curId=id;renderHist();}
+  const c=cur(); c.msgs.push({role:"u",text});
+  c.msgs.push({role:"a",data:{kind:"cold",pending:true},q:text});
+  renderMsgs(); save();
+  aborter=new AbortController();
+  try{ const d=await call("/api/ask",text,aborter.signal,hist); d.kind="cold"; c.msgs[c.msgs.length-1]={role:"a",data:d,q:text}; }
+  catch(e){ c.msgs[c.msgs.length-1]={role:"a",data:(e.name==="AbortError"?{kind:"cold",stopped:true}:{kind:"cold",ok:false,error:"服务未连接",sql:"",used:[],attempts:1}),q:text}; }
+  finally{ aborter=null; setThinking(false); }
+  save(); renderMsgs(); ta.focus();
+}
+
+async function enrich(i){
+  const c=cur(); const q=c.msgs[i].q||"";
+  document.getElementById("fb"+i).innerHTML=`<span class="fbnote">好的，去查新人手册 + EvoMap 经验包。</span>`;
+  const hist=buildHistory(c.msgs, i-1);
+  c.msgs.push({role:"a",data:{kind:"enriched",pending:true},q}); renderMsgs(); save(); setThinking(true);
+  aborter=new AbortController();
+  let d;
+  try{ d=await call("/api/retry",q,aborter.signal,hist); d.kind="enriched"; }
+  catch(e){ d=(e.name==="AbortError"?{kind:"enriched",stopped:true}:{kind:"enriched",ok:false,error:"服务未连接",sql:"",used:[],attempts:1}); }
+  finally{ aborter=null; setThinking(false); }
+  c.msgs[c.msgs.length-1]={role:"a",data:d,q}; save(); renderMsgs();
+}
+
+async function confirmAns(i){
+  const c=cur(); const m=c.msgs[i]; const q=m.q||""; const sql=(m.data&&m.data.sql)||"";
+  const stage=(m.data&&m.data.kind)||"cold";
+  // 裸答就对：直接确认，不检测新经验
+  if(stage!=="enriched"){ document.getElementById("fb"+i).innerHTML=`<span class="fbdone">✓ 已确认</span>`; return; }
+  document.getElementById("fb"+i).innerHTML=`<span class="fbnote">已确认。正在检查是否产生了新经验…</span>`;
+  let d;
+  try{ d=await postJSON("/api/confirm",{question:q,sql,model:getModel(),chat_id:curId,stage}); }
+  catch(e){ document.getElementById("fb"+i).innerHTML=`<span class="err">检查失败</span>`; return; }
+  if(d.has_new){ pendingExp[i]=d; document.getElementById("fb"+i).innerHTML=expCardHTML(i,d); }
+  else{ document.getElementById("fb"+i).innerHTML=`<span class="fbdone">✓ 已确认（没有新经验——已被 EvoMap 覆盖，或属于普通查询）</span>`; }
+}
+function expCardHTML(i,d){
+  return `<div class="expcard">
+    <div class="exptitle">🧬 发现一条 EvoMap 上还没有的新经验</div>
+    <div class="exprow"><b>${esc(d.term)}</b></div>
+    <div class="exprow" style="color:#c3ccd6;font-size:13px">${esc(d.rule_nl)}</div>
+    <pre>${esc(d.sql_fragment)}</pre>
+    ${d.summary?`<div style="font-size:12px;color:var(--mut);margin-top:4px">${esc(d.summary)}</div>`:""}
+    <div class="fb">
+      <button class="fbbtn good" onclick="publishExp(${i})">发布到 EvoMap</button>
+      <button class="fbbtn" onclick="dismissExp(${i})">不发布</button></div></div>`;
+}
+async function publishExp(i){
+  const exp=pendingExp[i]; if(!exp) return;
+  document.getElementById("fb"+i).innerHTML=`<span class="fbnote">正在发布到 EvoMap…</span>`;
+  let d;
+  try{ d=await postJSON("/api/publish",{experience:{term:exp.term,rule_nl:exp.rule_nl,sql_fragment:exp.sql_fragment}}); }
+  catch(e){ document.getElementById("fb"+i).innerHTML=`<span class="err">发布请求失败</span>`; return; }
+  if(d.published){
+    document.getElementById("fb"+i).innerHTML=`<span class="fbdone">✓ 已发布「${esc(d.term)}」到 EvoMap（${esc(d.decision)}）</span>`;
+  }else if(d.quarantined){
+    const sim=(typeof d.similarity==="number")?`，相似度 ${(d.similarity*100).toFixed(2)}%`:"";
+    const related=d.related_asset_id?`<div class="assetsha" style="margin-top:7px">关联资产：${esc(d.related_asset_id)}</div>`:"";
+    document.getElementById("fb"+i).innerHTML=`<div class="expcard"><div class="exptitle">⏳ 疑似与已撤销资产重复，已进入隔离审核${sim}</div>${related}<div class="fbnote" style="margin-top:7px">EvoMap 将自动复审；当前不计为发布成功。</div></div>`;
+  }else{
+    document.getElementById("fb"+i).innerHTML=`<span class="err">发布失败：${esc(d.msg||"")}</span>`;
+  }
+}
+function dismissExp(i){ document.getElementById("fb"+i).innerHTML=`<span class="fbnote">已确认，未发布。</span>`; }
+
+async function maybeAutoload(){
+  if(!location.search.includes("autoload")) return;
+  try{
+    const seed=await (await fetch("/auto_chats.json?_="+Date.now())).json();
+    if(Array.isArray(seed)&&seed.length){ chats=seed; save(); curId=seed[0].id; }
+  }catch(e){}
+}
+(async()=>{ await loadModels(); await maybeAutoload(); renderHist(); renderMsgs(); })();
+</script>
+</body>
+</html>

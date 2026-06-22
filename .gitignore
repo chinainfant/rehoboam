@@ -1,0 +1,11 @@
+# secrets — 随文件夹拷贝即可携带（复制目录会带上），但勿提交到 git
+.env
+.evomap/
+
+# python
+__pycache__/
+*.pyc
+
+# 运行产物（脚本会重新生成）
+chat_log.jsonl
+evomap.log

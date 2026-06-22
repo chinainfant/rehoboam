@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rehoboam · Local vs Newborn</title>
+<style>
+  :root{--bg:#070a10;--panel:rgba(15,23,32,.88);--head:rgba(19,31,43,.96);--line:#29445b;--txt:#e7f6ff;
+    --mut:#7f9aab;--green:#1D9E75;--red:#E24B4A;--blue:#39bdf8;--gene:#887cff;--cyan:#31e6ff;}
+  *{box-sizing:border-box} body{margin:0;color:var(--txt);font-family:system-ui,"Segoe UI",sans-serif;min-height:100vh;
+    background:radial-gradient(circle at 82% 12%,rgba(85,67,190,.2),transparent 30%),
+    radial-gradient(circle at 12% 82%,rgba(0,174,239,.14),transparent 34%),linear-gradient(145deg,#06080d,#0a111a 56%,#070a10);position:relative}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background-image:
+    linear-gradient(rgba(49,230,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(49,230,255,.12) 1px,transparent 1px);
+    background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 88%)}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;opacity:.05;
+    background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,#9eeeff 4px)}
+  .top{border-bottom:1px solid rgba(49,230,255,.3);background:linear-gradient(90deg,rgba(7,13,20,.97),rgba(14,19,36,.94));
+    box-shadow:0 0 28px rgba(49,230,255,.08);padding:18px 28px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:10}
+  .top h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.8px;color:#e9fbff;text-shadow:0 0 16px rgba(49,230,255,.45)}
+  .top h1::before{content:"SYSTEM // ";font-size:10px;color:var(--cyan);letter-spacing:1.8px;vertical-align:2px;margin-right:8px}
+  .top .sub{font-size:12px;color:#8eb1c6;letter-spacing:.4px}
+  .top .sp{flex:1}.refresh{border:1px solid var(--line);background:var(--head);color:var(--txt);
+    border-radius:8px;padding:7px 14px;cursor:pointer}.refresh:hover{background:#222b34}
+  .wrap{max-width:1320px;margin:0 auto;padding:28px 28px 76px;position:relative;z-index:1}
+  .intro{color:#c4ccd5;font-size:14px;line-height:1.7;margin-bottom:18px}
+  .legend{display:flex;gap:18px;align-items:center;color:var(--mut);font-size:12px;margin-bottom:12px}
+  .mark{font-weight:700;font-size:16px}.mark.ok{color:#5fe0b9}.mark.no{color:#ff8a89}.mark.na{color:var(--mut)}
+  .tablebox{background:var(--panel);border:1px solid rgba(64,152,196,.4);border-radius:12px;overflow:auto;
+    box-shadow:0 18px 50px rgba(0,0,0,.35),0 0 24px rgba(49,230,255,.07);backdrop-filter:blur(10px)}
+  table{width:100%;border-collapse:collapse;min-width:1040px;font-size:13px}
+  th{padding:11px 12px;background:var(--head);color:#b9eaff;font-weight:600;letter-spacing:.3px;border-right:1px solid var(--line)}
+  thead tr:first-child th{font-size:14px}.nogroup{color:#f0bd70!important}.evogroup{color:#b9b3f2!important}
+  td{padding:13px 12px;border-top:1px solid var(--line);border-right:1px solid #202830;text-align:center}
+  th:last-child,td:last-child{border-right:0}tbody tr{transition:background .18s ease}tbody tr:hover{background:rgba(32,82,105,.28)}
+  .question{text-align:left;min-width:250px}.qno{color:var(--blue);font-weight:650;margin-bottom:3px}
+  .qtext{color:#c8d1db;line-height:1.45}.token{font-family:ui-monospace,Consolas,monospace;color:#d9e2ec}
+  .status{display:inline-grid;place-items:center;width:32px;height:28px;border-radius:7px;font-size:17px;font-weight:700}
+  .status.ok{color:#5fe0b9;background:rgba(29,158,117,.16);box-shadow:0 0 14px rgba(29,158,117,.2)}
+  .status.no{color:#ff8a89;background:rgba(226,75,74,.16);box-shadow:0 0 14px rgba(226,75,74,.16)}
+  .status.na{color:var(--mut);background:#1a2027}
+  tfoot td{background:#11171c;font-weight:600}.summary{margin-top:14px;color:var(--mut);font-size:12px}
+  .empty,.error{padding:32px;text-align:center;color:var(--mut)}.error{color:#ff9b9a}
+  .credit{position:fixed;right:24px;bottom:16px;z-index:12;padding:7px 13px;border:1px solid rgba(49,230,255,.26);
+    border-radius:7px;background:rgba(8,15,23,.82);color:#8fb8cb;font-size:12px;letter-spacing:.7px;
+    box-shadow:0 0 18px rgba(49,230,255,.08);backdrop-filter:blur(8px)}
+  .credit b{color:var(--cyan);font-weight:600}.credit .sep{color:#41677c;margin:0 10px}
+  @media(max-width:700px){.wrap{padding:16px}.top{padding:14px 16px}.top .sub{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>◢ Rehoboam 能力继承对比</h1>
+  <span class="sub">Local（无 Evo） vs Newborn（有 Evo）</span>
+  <span class="sp"></span>
+  <button class="refresh" onclick="location.reload()">刷新数据</button>
+</header>
+<main class="wrap">
+  <div class="intro">同一组 5 道 Gold 问题：比较本地 Agent 与继承 EvoMap 经验的新生 Agent。总 Token 为该题实际执行轮次的 Token 之和。</div>
+  <div class="legend"><span><b class="mark ok">✔</b> 与标准答案一致</span><span><b class="mark no">×</b> 不一致</span><span><b class="mark na">—</b> 第一轮已正确，未执行第二轮</span></div>
+  <div class="tablebox" id="tablebox"><div class="empty">正在读取自动评测结果…</div></div>
+  <div class="summary" id="summary"></div>
+</main>
+<footer class="credit"><b>小组</b>：跳跳鱼<span class="sep">//</span><b>成员</b>：刘海燕</footer>
+<script src="auto_chats_data.js"></script>
+<script>
+const esc=s=>(s==null?"":String(s)).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+const answers=chat=>(chat?.msgs||[]).filter(m=>m.role==="a"&&m.data).map(m=>m.data);
+const passed=d=>d&&String(d.auto_verdict||"").trim().startsWith("✓");
+const status=d=>!d?`<span class="status na">—</span>`:
+  passed(d)?`<span class="status ok" title="${esc(d.auto_verdict)}">✔</span>`:
+  `<span class="status no" title="${esc(d.auto_verdict)}">×</span>`;
+const tokens=list=>list.reduce((sum,d)=>sum+Number(d?.tokens?.total||0),0);
+const questionOf=chat=>chat?.msgs?.find(m=>m.role==="u")?.text||chat?.title||"—";
+
+async function fetchData(){
+  if(window.REHOBOAM_AUTO_CHATS) return window.REHOBOAM_AUTO_CHATS;
+  let response=await fetch("/api/dashboard-data?_="+Date.now());
+  if(!response.ok){ response=await fetch("auto_chats.json?_="+Date.now()); }
+  if(!response.ok) throw new Error("无法读取 auto_chats.json");
+  return await response.json();
+}
+function render(data){
+  const local=Array.isArray(data?.local)?data.local:[];
+  const newborn=Array.isArray(data?.newborn)?data.newborn:[];
+  if(!local.length&&!newborn.length){
+    document.getElementById("tablebox").innerHTML=`<div class="empty">尚无 local/newborn 自动评测结果。</div>`;
+    return;
+  }
+  const count=Math.max(local.length,newborn.length,5);
+  let localTotal=0,newbornTotal=0,localFirst=0,newbornFirst=0,localFinal=0,newbornFinal=0;
+  let rows="";
+  for(let i=0;i<count;i++){
+    const lc=local[i],nc=newborn[i],la=answers(lc),na=answers(nc);
+    const lt=tokens(la),nt=tokens(na); localTotal+=lt;newbornTotal+=nt;
+    localFirst+=passed(la[0])?1:0;newbornFirst+=passed(na[0])?1:0;
+    localFinal+=passed(la[la.length-1])?1:0;newbornFinal+=passed(na[na.length-1])?1:0;
+    rows+=`<tr><td class="question"><div class="qno">第${i+1}题</div><div class="qtext">${esc(questionOf(lc||nc))}</div></td>
+      <td>${status(la[0])}</td><td>${status(la[1])}</td><td class="token">${lt.toLocaleString()}</td>
+      <td>${status(na[0])}</td><td>${status(na[1])}</td><td class="token">${nt.toLocaleString()}</td></tr>`;
+  }
+  document.getElementById("tablebox").innerHTML=`<table><thead>
+    <tr><th rowspan="2">Gold 问题</th><th class="nogroup" colspan="3">无 Evo · Local</th><th class="evogroup" colspan="3">有 Evo · Newborn</th></tr>
+    <tr><th>第一轮<br>Schema</th><th>第二轮<br>Schema + 新人手册</th><th>总 Token</th>
+      <th>第一轮<br>Schema + 过滤 Evo</th><th>第二轮<br>Schema + 新人手册 + 过滤 Evo</th><th>总 Token</th></tr>
+    </thead><tbody>${rows}</tbody><tfoot><tr><td class="question">5 题汇总</td>
+      <td>${localFirst}/${local.length||5}</td><td>${localFinal}/${local.length||5} 最终</td><td class="token">${localTotal.toLocaleString()}</td>
+      <td>${newbornFirst}/${newborn.length||5}</td><td>${newbornFinal}/${newborn.length||5} 最终</td><td class="token">${newbornTotal.toLocaleString()}</td>
+    </tr></tfoot></table>`;
+  document.getElementById("summary").textContent=`数据来源：auto_chats.json · Local ${local.length} 题 · Newborn ${newborn.length} 题 · ${new Date().toLocaleString()}`;
+}
+async function loadDashboard(){
+  document.getElementById("tablebox").innerHTML=`<div class="empty">正在读取自动评测结果…</div>`;
+  try{render(await fetchData());}catch(e){document.getElementById("tablebox").innerHTML=`<div class="error">${esc(e.message||e)}<br>请确认 auto_chats_data.js 与 dashboard.html 位于同一目录。</div>`;}
+}
+loadDashboard();
+</script>
+</body>
+</html>

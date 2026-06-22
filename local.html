@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rehoboam · 本地新手教材版</title>
+<style>
+  :root{--bg:#0b0d10;--side:#0e1217;--panel:#14181d;--line:#222a32;--mut:#8a93a0;--txt:#e7ecf2;
+        --green:#1D9E75;--red:#E24B4A;--amber:#EF9F27;--info:#378ADD;--book:#EF9F27;--user:#1b2733;}
+  *{box-sizing:border-box;}
+  body{margin:0;height:100vh;display:flex;background:var(--bg);color:var(--txt);
+       font-family:system-ui,"Segoe UI",sans-serif;overflow:hidden;}
+  .side{width:248px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;}
+  .brand{padding:18px 18px 10px;}
+  .brand .name{font-size:19px;font-weight:600;letter-spacing:.5px;}
+  .brand .tag{font-size:11px;color:var(--mut);margin-top:2px;}
+  .newbtn{margin:6px 14px 10px;padding:10px;background:#1a2027;border:1px solid var(--line);border-radius:9px;
+          color:var(--txt);cursor:pointer;font-size:14px;text-align:left;}
+  .newbtn:hover{background:#222b34;}
+  .hist{flex:1;overflow-y:auto;padding:4px 8px;}
+  .hitem{display:flex;align-items:center;gap:4px;padding:9px 6px 9px 10px;border-radius:8px;
+         font-size:13px;color:#c3ccd6;cursor:pointer;}
+  .hitem .ti{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .hitem:hover{background:#171c22;} .hitem.on{background:#1c2530;color:#fff;}
+  .hdel{opacity:0;color:var(--mut);font-size:17px;line-height:1;padding:2px 6px;border-radius:5px;flex:none;}
+  .hitem:hover .hdel{opacity:1;} .hdel:hover{color:var(--red);background:#23292f;}
+  .foot{padding:10px 18px;font-size:11px;color:var(--mut);border-top:1px solid var(--line);}
+  .main{flex:1;display:flex;flex-direction:column;min-width:0;}
+  .msgs{flex:1;overflow-y:auto;padding:26px 0;}
+  .row{max-width:760px;margin:0 auto 18px;padding:0 24px;}
+  .bub{padding:12px 15px;border-radius:12px;font-size:15px;line-height:1.6;}
+  .u .bub{background:var(--user);margin-left:auto;max-width:80%;width:fit-content;}
+  .a .bub{background:var(--panel);}
+  .booktag{display:inline-block;font-size:11px;padding:2px 9px;border-radius:6px;
+           background:rgba(239,159,39,.18);color:#f1c071;margin-bottom:8px;}
+  .think{color:var(--amber);font-size:13px;margin-bottom:8px;}
+  @keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+  .pending{color:var(--amber);font-size:14px;animation:pulse 1.3s ease-in-out infinite;}
+  table{border-collapse:collapse;font-size:13px;margin:6px 0;width:100%;}
+  th{background:#1a2027;color:var(--mut);text-align:left;padding:6px 10px;font-weight:500;}
+  td{padding:6px 10px;border-top:1px solid var(--line);}
+  .meta{margin-top:9px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;}
+  .rule{font-size:11px;padding:2px 9px;border-radius:6px;background:rgba(239,159,39,.18);color:#f1c071;}
+  details{margin-top:8px;}summary{cursor:pointer;color:var(--mut);font-size:12px;}
+  pre{margin:6px 0 0;font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre-wrap;
+      background:#0e1216;padding:9px;border-radius:7px;color:#cdd6e0;}
+  .fb{margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .fbbtn{font-size:13px;padding:5px 13px;border-radius:8px;border:1px solid var(--line);background:#161c22;color:var(--txt);cursor:pointer;}
+  .fbbtn:hover{background:#1e252d;} .fbbtn.good:hover{border-color:var(--green);} .fbbtn.bad:hover{border-color:var(--red);}
+  .fbdone{font-size:13px;color:var(--green);} .fbnote{font-size:13px;color:var(--mut);}
+  .err{color:var(--red);}
+  .bar{border-top:1px solid var(--line);padding:14px 24px;}
+  .modelrow{max-width:760px;margin:0 auto 8px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);}
+  .modelrow select{background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:5px 9px;font-size:13px;cursor:pointer;}
+  .barin{max-width:760px;margin:0 auto;display:flex;gap:10px;}
+  .barin textarea{flex:1;resize:none;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+                  color:var(--txt);padding:12px 14px;font-size:15px;font-family:inherit;height:46px;max-height:140px;}
+  .send{padding:0 20px;background:var(--info);border:none;border-radius:11px;color:#fff;font-size:15px;cursor:pointer;min-width:54px;}
+  .send:disabled{opacity:.5;cursor:default;}
+  .send.stop{background:var(--red);}
+  .empty{max-width:620px;margin:12vh auto 0;text-align:center;color:var(--mut);}
+  .empty h2{color:var(--txt);font-weight:600;}
+  .ex{display:inline-block;margin:5px;padding:8px 13px;border:1px solid var(--line);border-radius:20px;font-size:13px;color:#c3ccd6;cursor:pointer;}
+  .ex:hover{background:#171c22;}
+</style>
+</head>
+<body>
+  <div class="side">
+    <div class="brand"><div class="name">◢ Rehoboam</div><div class="tag">本地新手教材版 · 不连 EvoMap</div></div>
+    <button class="newbtn" onclick="newChat()">＋ 新对话</button>
+    <div class="hist" id="hist"></div>
+    <div class="foot">先按 schema 裸答；你说"不对"，它就翻新手教材书再答。全程本地。</div>
+  </div>
+  <div class="main">
+    <div class="msgs" id="msgs"></div>
+    <div class="bar">
+      <div class="modelrow"><span>模型</span><select id="model"></select></div>
+      <div class="barin">
+        <textarea id="q" placeholder="问问乐园的数据……（如：现在有多少活跃接待员？）" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send();}"></textarea>
+        <button class="send" id="send" onclick="send()">问</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const KEY="rehoboam_local_chats";
+let chats=JSON.parse(localStorage.getItem(KEY)||"[]");
+let curId=null;
+const save=()=>localStorage.setItem(KEY,JSON.stringify(chats));
+const cur=()=>chats.find(c=>c.id===curId);
+const esc=s=>(s==null?"":String(s)).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+
+function newChat(){curId=null;renderHist();renderMsgs();document.getElementById("q").focus();}
+function loadChat(id){curId=id;renderHist();renderMsgs();}
+function renderHist(){
+  document.getElementById("hist").innerHTML=chats.map(c=>
+    `<div class="hitem ${c.id===curId?'on':''}" onclick="loadChat(${c.id})">
+       <span class="ti">${esc(c.title)}</span>
+       <span class="hdel" title="删除" onclick="delChat(event,${c.id})">✕</span>
+     </div>`).join("");
+}
+function delChat(e,id){
+  e.stopPropagation();
+  chats=chats.filter(c=>c.id!==id);
+  if(curId===id) curId=null;
+  save(); renderHist(); renderMsgs();
+}
+function tableHTML(cols,rows){
+  if(!cols||!cols.length) return "";
+  const head="<tr>"+cols.map(c=>`<th>${esc(c)}</th>`).join("")+"</tr>";
+  const body=rows.slice(0,50).map(r=>"<tr>"+r.map(v=>`<td>${esc(v)}</td>`).join("")+"</tr>").join("");
+  const more=rows.length>50?`<div style="color:var(--mut);font-size:12px;margin-top:4px">… 共 ${rows.length} 行</div>`:"";
+  return `<table>${head}${body}</table>${more}`;
+}
+function answerHTML(d,idx){
+  if(d.pending) return `<div class="pending">◌ 正在思考…</div>`;
+  if(d.stopped) return `<div style="color:var(--mut)">（已停止）</div>`;
+  if(d.off_topic) return `<div style="font-size:15px;line-height:1.7">🤖 ${esc(d.answer_text||"这个我可答不了。")}</div>`;
+  let h="";
+  if(d.kind==="textbook") h+=`<div class="booktag">📖 查阅新手教材书后的回答</div>`;
+  if(d.reasoning) h+=`<div class="think">思路：${esc(d.reasoning)}</div>`;
+  if(d.ok){ h+= d.columns.length? tableHTML(d.columns,d.rows) : `<div>查询成功，无返回列。</div>`; }
+  else{ h+=`<div class="err">三次尝试仍执行失败：${esc(d.error)}</div>`; }
+  h+=`<div class="meta">`;
+  (d.textbook_used||[]).forEach(t=>h+=`<span class="rule">教材口径：${esc(t)}</span>`);
+  if(d.attempts>1) h+=`<span style="font-size:11px;color:var(--mut)">自我纠错 ${d.attempts} 次</span>`;
+  if(d.model) h+=`<span style="font-size:11px;color:var(--mut)">模型：${esc(d.model)}</span>`;
+  h+=`</div>`;
+  h+=`<details><summary>查看 SQL</summary><pre>${esc(d.sql)}</pre></details>`;
+  if(d.kind==="textbook"){
+    h+=`<div class="fb" id="fb${idx}">
+          <button class="fbbtn good" onclick="confirmOK(${idx})">✓ 对</button>
+          <button class="fbbtn bad" onclick="noMore(${idx})">✗ 还不对</button></div>`;
+  }else{
+    h+=`<div class="fb" id="fb${idx}">
+          <span class="fbnote">这个回答对吗？</span>
+          <button class="fbbtn good" onclick="confirmOK(${idx})">✓ 对</button>
+          <button class="fbbtn bad" onclick="consultBook(${idx})">✗ 不对，查教材</button></div>`;
+  }
+  return h;
+}
+function renderMsgs(){
+  const box=document.getElementById("msgs"); const c=cur();
+  if(!c||!c.msgs.length){
+    box.innerHTML=`<div class="empty"><h2>◢ Rehoboam · 本地版</h2>
+      <p>问我关于西部世界乐园库的问题。我先按表结构裸答；如果你说"不对"，我就翻一翻"新手教材书"（公司业务口径）再答一遍。全程在本地，不连任何网络服务。</p>
+      <div>${["现在有多少活跃接待员？","哪些游客是 VIP？","各园区已确认收入是多少？"].map(x=>`<span class="ex" onclick="ex(this)">${x}</span>`).join("")}</div></div>`;
+    return;
+  }
+  box.innerHTML=c.msgs.map((m,i)=> m.role==="u"
+    ? `<div class="row u"><div class="bub">${esc(m.text)}</div></div>`
+    : `<div class="row a"><div class="bub">${answerHTML(m.data,i)}</div></div>`).join("");
+  box.scrollTop=box.scrollHeight;
+}
+function ex(el){document.getElementById("q").value=el.textContent;send();}
+
+function getModel(){const s=document.getElementById("model");return s?s.value:undefined;}
+async function loadModels(){
+  try{
+    const d=await (await fetch("/api/models")).json();
+    const sel=document.getElementById("model");
+    sel.innerHTML=d.models.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join("");
+    const saved=localStorage.getItem("rehoboam_model");
+    sel.value=(saved&&d.models.includes(saved))?saved:d.default;
+    sel.onchange=()=>localStorage.setItem("rehoboam_model",sel.value);
+  }catch(e){}
+}
+let aborter=null;
+function setThinking(on){
+  const b=document.getElementById("send");
+  if(on){ b.textContent="■ 停止"; b.classList.add("stop"); b.onclick=stopThinking; }
+  else { b.textContent="问"; b.classList.remove("stop"); b.onclick=send; }
+}
+function stopThinking(){ if(aborter) aborter.abort(); }
+function buildHistory(msgs, upto){
+  const h=[];
+  for(let k=0;k<upto;k++){
+    const m=msgs[k];
+    if(m.role==="u") h.push({q:m.text});
+    else if(m.role==="a" && m.data && m.data.sql && h.length) h[h.length-1].sql=m.data.sql;
+  }
+  return h.filter(x=>x.sql).slice(-4);
+}
+async function call(path, question, signal, history){
+  const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({question,model:getModel(),history:history||[],chat_id:curId}),signal});
+  return await r.json();
+}
+async function send(){
+  const ta=document.getElementById("q"); const text=ta.value.trim(); if(!text) return;
+  ta.value=""; setThinking(true);
+  const prev=cur(); const hist=prev?buildHistory(prev.msgs,prev.msgs.length):[];
+  if(!cur()){const id=Date.now();chats.unshift({id,title:text.slice(0,22),msgs:[]});curId=id;renderHist();}
+  const c=cur(); c.msgs.push({role:"u",text});
+  c.msgs.push({role:"a",data:{kind:"cold",pending:true},q:text});
+  renderMsgs(); save();
+  aborter=new AbortController();
+  try{ const d=await call("/api/ask",text,aborter.signal,hist); d.kind="cold"; c.msgs[c.msgs.length-1]={role:"a",data:d,q:text}; }
+  catch(e){ c.msgs[c.msgs.length-1]={role:"a",data:(e.name==="AbortError"?{kind:"cold",stopped:true}:{kind:"cold",ok:false,error:"服务未连接",sql:"",textbook_used:[],attempts:1}),q:text}; }
+  finally{ aborter=null; setThinking(false); }
+  save(); renderMsgs(); ta.focus();
+}
+function confirmOK(i){ document.getElementById("fb"+i).innerHTML=`<span class="fbdone">✓ 已确认，谢谢</span>`; }
+function noMore(i){ document.getElementById("fb"+i).innerHTML=`<span class="fbnote">抱歉，教材里也没有更合适的口径了。</span>`; }
+async function consultBook(i){
+  const c=cur(); const q=c.msgs[i].q||"";
+  document.getElementById("fb"+i).innerHTML=`<span class="fbnote">好的，已去翻新手教材书。</span>`;
+  const hist=buildHistory(c.msgs, i-1);
+  c.msgs.push({role:"a",data:{kind:"textbook",pending:true},q}); renderMsgs(); save(); setThinking(true);
+  aborter=new AbortController();
+  let d;
+  try{ d=await call("/api/retry",q,aborter.signal,hist); d.kind="textbook"; }
+  catch(e){ d=(e.name==="AbortError"?{kind:"textbook",stopped:true}:{kind:"textbook",ok:false,error:"服务未连接",sql:"",textbook_used:[],attempts:1}); }
+  finally{ aborter=null; setThinking(false); }
+  c.msgs[c.msgs.length-1]={role:"a",data:d,q}; save(); renderMsgs();
+}
+async function maybeAutoload(){
+  if(!location.search.includes("autoload")) return;
+  try{
+    const seed=await (await fetch("/auto_chats.json?_="+Date.now())).json();
+    if(Array.isArray(seed)&&seed.length){ chats=seed; save(); curId=seed[0].id; }
+  }catch(e){}
+}
+(async()=>{ await loadModels(); await maybeAutoload(); renderHist(); renderMsgs(); })();
+</script>
+</body>
+</html>

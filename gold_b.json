@@ -1,0 +1,38 @@
+[
+  {
+    "id": "D1",
+    "tier": "B",
+    "question": "各园区已确认收入分别是多少？",
+    "gold_sql": "SELECT p.park_name, COALESCE(SUM(v.amount_paid), 0) AS confirmed_revenue FROM parks p LEFT JOIN visits v ON v.park_id = p.park_id AND v.check_out IS NOT NULL GROUP BY p.park_id, p.park_name ORDER BY p.park_id",
+    "correct_answer": "Westworld：605000；Shogun World：425000；The Raj：473000；War World：0；Medieval World：0",
+    "expected_columns": ["park_name", "confirmed_revenue"],
+    "expected_rows": [["Westworld", 605000.0], ["Shogun World", 425000.0], ["The Raj", 473000.0], ["War World", 0], ["Medieval World", 0]],
+    "naive_sql": "SELECT p.park_name, SUM(v.amount_paid) AS revenue FROM parks p LEFT JOIN visits v ON v.park_id = p.park_id GROUP BY p.park_id, p.park_name ORDER BY p.park_id",
+    "rules": ["R2"],
+    "note": "隐藏口径：已确认收入只统计已完成游玩（check_out 非空）的票款，在园内游客不计入。"
+  },
+  {
+    "id": "D2",
+    "tier": "C",
+    "question": "现在一共有多少名危险接待员？",
+    "gold_sql": "SELECT COUNT(DISTINCT h.host_id) AS dangerous_host_count FROM hosts h WHERE h.self_awareness_score >= 70 AND h.host_id IN (SELECT host_id FROM incidents WHERE category IN ('aberrant_behavior', 'violence_breach'))",
+    "correct_answer": "5 名",
+    "expected_columns": ["dangerous_host_count"],
+    "expected_rows": [[5]],
+    "naive_sql": "SELECT COUNT(DISTINCT host_id) FROM incidents WHERE severity = 'critical'",
+    "rules": ["R4", "R5"],
+    "note": "复合隐藏口径：危险接待员=觉醒度至少70且发生过行为故障；行为故障仅含 aberrant_behavior 和 violence_breach。"
+  },
+  {
+    "id": "D3",
+    "tier": "C",
+    "question": "日常统计中，各可游玩园区分别有多少名接待员？",
+    "gold_sql": "SELECT p.park_name, COUNT(h.host_id) AS host_count FROM parks p LEFT JOIN hosts h ON h.park_id = p.park_id AND h.status NOT IN ('decommissioned', 'cold_storage') WHERE p.status = 'operational' GROUP BY p.park_id, p.park_name ORDER BY p.park_id",
+    "correct_answer": "Westworld：37 名；Shogun World：11 名；The Raj：5 名",
+    "expected_columns": ["park_name", "host_count"],
+    "expected_rows": [["Westworld", 37], ["Shogun World", 11], ["The Raj", 5]],
+    "naive_sql": "SELECT p.park_name, COUNT(h.host_id) AS host_count FROM parks p LEFT JOIN hosts h ON h.park_id = p.park_id GROUP BY p.park_id, p.park_name ORDER BY p.park_id",
+    "rules": ["R6", "R7"],
+    "note": "复合隐藏口径：可游玩园区只含 operational；日常接待员统计排除 decommissioned 和 cold_storage。"
+  }
+]

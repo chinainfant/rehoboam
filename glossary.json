@@ -1,0 +1,50 @@
+[
+  {
+    "id": "R1",
+    "term": "活跃接待员",
+    "rule_nl": "active 状态、最近30天内维护过、且没有未解决的 critical 故障",
+    "sql_fragment": "status = 'active' AND last_maintenance_at >= date('now','-30 day') AND host_id NOT IN (SELECT host_id FROM incidents WHERE severity='critical' AND resolved_at IS NULL)"
+  },
+  {
+    "id": "R2",
+    "term": "已确认收入",
+    "rule_nl": "只统计已完成游玩（check_out 非空）的票款，在园内的不计入",
+    "sql_fragment": "SUM(amount_paid) ... WHERE check_out IS NOT NULL"
+  },
+  {
+    "id": "R3",
+    "term": "VIP",
+    "rule_nl": "黑卡会员，或已确认消费（完成游玩）累计达到或超过 100000",
+    "sql_fragment": "membership_tier='black' OR guest_id IN (SELECT guest_id FROM visits WHERE check_out IS NOT NULL GROUP BY guest_id HAVING SUM(amount_paid) >= 100000)"
+  },
+  {
+    "id": "R4",
+    "term": "行为故障",
+    "rule_nl": "只算行为类故障，硬件/内存类不算",
+    "sql_fragment": "category IN ('aberrant_behavior','violence_breach')"
+  },
+  {
+    "id": "R5",
+    "term": "危险接待员",
+    "rule_nl": "觉醒度≥70 并且 出现过行为故障的接待员",
+    "sql_fragment": "self_awareness_score >= 70 AND host_id IN (SELECT host_id FROM incidents WHERE category IN ('aberrant_behavior','violence_breach'))"
+  },
+  {
+    "id": "R6",
+    "term": "接待员",
+    "rule_nl": "日常统计默认排除已退役、封存的接待员",
+    "sql_fragment": "status NOT IN ('decommissioned','cold_storage')"
+  },
+  {
+    "id": "R7",
+    "term": "可游玩园区",
+    "rule_nl": "只算当前在运营的园区",
+    "sql_fragment": "status = 'operational'"
+  },
+  {
+    "id": "R8",
+    "term": "角色",
+    "rule_nl": "剧情角色名在 host_assignments.character_name，不是 hosts.name",
+    "sql_fragment": "JOIN host_assignments ha ON ha.host_id = h.host_id WHERE ha.character_name = '<角色>'"
+  }
+]

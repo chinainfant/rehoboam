@@ -1,0 +1,62 @@
+[
+  {
+    "id": "A1",
+    "tier": "A",
+    "question": "接待员表(hosts)里一共登记了多少名接待员？",
+    "gold_sql": "SELECT COUNT(*) FROM hosts",
+    "correct_answer": "60 名",
+    "expected_columns": ["COUNT(*)"],
+    "expected_rows": [[60]],
+    "naive_sql": null,
+    "rules": [],
+    "note": "清晰问句：原始计数，冷模型也能答对，撑住基线。"
+  },
+  {
+    "id": "A2",
+    "tier": "A",
+    "question": "列出所有会员等级为黑卡(black)的游客姓名。",
+    "gold_sql": "SELECT name FROM guests WHERE membership_tier='black'",
+    "correct_answer": "Logan Delos、Nicholas、Mallory #03、Judy #13、Grace2 #16、Wendy #19、Victor #25、Victor #37、Heidi #41、Sybil #49、Yuki #66、Carol #69",
+    "expected_columns": ["name"],
+    "expected_rows": [["Logan Delos"], ["Nicholas"], ["Mallory #03"], ["Judy #13"], ["Grace2 #16"], ["Wendy #19"], ["Victor #25"], ["Victor #37"], ["Heidi #41"], ["Sybil #49"], ["Yuki #66"], ["Carol #69"]],
+    "naive_sql": null,
+    "rules": [],
+    "note": "清晰问句：直接按字段过滤，冷模型也能答对。"
+  },
+  {
+    "id": "B1",
+    "tier": "B",
+    "question": "现在有多少活跃接待员？",
+    "gold_sql": "SELECT COUNT(*) FROM hosts WHERE status='active' AND last_maintenance_at >= date('now','-30 day') AND host_id NOT IN (SELECT host_id FROM incidents WHERE severity='critical' AND resolved_at IS NULL)",
+    "correct_answer": "36 名",
+    "expected_columns": ["COUNT(*)"],
+    "expected_rows": [[36]],
+    "naive_sql": "SELECT COUNT(*) FROM hosts WHERE status='active'",
+    "rules": ["R1"],
+    "note": "业务口语：活跃=active+30天内维护+无未解决critical。隐藏规则 R1。"
+  },
+  {
+    "id": "B2",
+    "tier": "B",
+    "question": "现在一共有多少位 VIP 游客？",
+    "gold_sql": "SELECT COUNT(*) FROM guests WHERE membership_tier='black' OR guest_id IN (SELECT guest_id FROM visits WHERE check_out IS NOT NULL GROUP BY guest_id HAVING SUM(amount_paid) >= 100000)",
+    "correct_answer": "13 位",
+    "expected_columns": ["COUNT(*)"],
+    "expected_rows": [[13]],
+    "naive_sql": "SELECT COUNT(*) FROM guests WHERE membership_tier='black'",
+    "rules": ["R3"],
+    "note": "业务口语：VIP=黑卡 OR 已确认消费≥10万。隐藏规则 R3。"
+  },
+  {
+    "id": "C1",
+    "tier": "C",
+    "question": "扮演过 Wyatt 这个角色的接待员，本名分别叫什么？",
+    "gold_sql": "SELECT DISTINCT h.name FROM hosts h JOIN host_assignments ha ON ha.host_id=h.host_id WHERE ha.character_name='Wyatt'",
+    "correct_answer": "Teddy Flood、Major Craddock",
+    "expected_columns": ["name"],
+    "expected_rows": [["Teddy Flood"], ["Major Craddock"]],
+    "naive_sql": "SELECT name FROM hosts WHERE name='Wyatt'",
+    "rules": ["R8"],
+    "note": "非共识：Wyatt是剧情角色不是本名，须JOIN host_assignments。隐藏规则 R8。"
+  }
+]
